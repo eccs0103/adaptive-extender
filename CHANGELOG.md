@@ -1,3 +1,9 @@
+## 1.3.2 (26.12.2026)
+- Added `response.ensure()` to the web, worker and node packages. It returns the response itself when its status is successful (200 to 299), so `await response.ensure().json()` replaces a separate `ok` check, and otherwise throws an `Error` such as `503 from https://example.com/api/profile`. The message leaves out the query of the address, because it may hold a key.
+- Added `file.download()` to the web package. It offers a `File` made in the page as a download under its own name and releases the memory it used.
+- Added the `recover` option to `localStorage.openBufferedCell(key, model, instance, { recover: true })` and to the `BufferedCell` constructor. Stored data that cannot be read is replaced with the initial instance instead of throwing a `SyntaxError`. Without the option nothing changes.
+- Added `Color.contrast(first, second)`. It returns the WCAG contrast ratio of two colors, from 1 (equal) to 21 (black and white), which tells whether text is readable on a background. The alpha channel is ignored: put a see-through color on its background first.
+
 ## 1.3.1 (19.11.2026)
 - Maintenance release: the build toolchain moved to TypeScript 7 and newer `vite` and `vitest`. No API or behaviour change.
 

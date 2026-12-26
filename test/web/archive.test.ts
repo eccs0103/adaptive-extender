@@ -186,4 +186,34 @@ describe("BufferedCell", () => {
 		const stored = JSON.parse(localStorage.getItem(KEY)!);
 		expect(stored.value).toBe(1);
 	});
+
+	it("should throw on unreadable data and keep it by default", () => {
+		for (const stored of ["{broken", JSON.stringify({ value: "text" })]) {
+			localStorage.setItem(KEY, stored);
+			expect(() => localStorage.openBufferedCell(KEY, MockArchivable, new MockArchivable(1, "start"))).toThrow(SyntaxError);
+			expect(() => localStorage.openBufferedCell(KEY, MockArchivable, new MockArchivable(1, "start"), { recover: false })).toThrow(SyntaxError);
+			expect(localStorage.getItem(KEY)).toBe(stored);
+		}
+	});
+
+	it("should replace unreadable data with the initial instance when recovering", () => {
+		for (const stored of ["{broken", JSON.stringify({ value: "text" })]) {
+			localStorage.setItem(KEY, stored);
+			const cell = localStorage.openBufferedCell(KEY, MockArchivable, new MockArchivable(1, "start"), { recover: true });
+			expect(cell.content).toEqual(new MockArchivable(1, "start"));
+			expect(localStorage.getItem(KEY)).toBe(JSON.stringify({ value: 1, name: "start" }));
+		}
+	});
+
+	it("should keep readable data when recovering", () => {
+		localStorage.setItem(KEY, JSON.stringify({ value: 99, name: "stored" }));
+		const cell = localStorage.openBufferedCell(KEY, MockArchivable, new MockArchivable(1, "start"), { recover: true });
+		expect(cell.content).toEqual(new MockArchivable(99, "stored"));
+	});
+
+	it("should rethrow other errors when recovering", () => {
+		vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new RangeError("denied"); });
+		expect(() => localStorage.openBufferedCell(KEY, MockArchivable, new MockArchivable(1, "start"), { recover: true })).toThrow(RangeError);
+		vi.restoreAllMocks();
+	});
 });

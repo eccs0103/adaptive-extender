@@ -178,6 +178,13 @@ class SaveTransaction {
 	}
 }
 
+export interface BufferedCellOptions {
+	/**
+	 * Whether to replace stored data that cannot be read with the initial state instead of throwing.
+	 */
+	recover: boolean;
+}
+
 /**
  * A high-level cell providing buffered access to persistent data with auto-save management.
  */
@@ -191,11 +198,33 @@ export class BufferedCell<M extends PortableConstructor<InstanceType<M>>> {
 	 * @param key Unique storage identifier.
 	 * @param model Constructor for state transformation.
 	 * @param instance Initial state template.
+	 * @throws {SyntaxError} If the stored data is corrupted or incompatible with the model.
 	 */
-	constructor(storage: Storage, key: string, model: M, instance: InstanceType<M>) {
-		this.#cell = new PortableCell(storage, key, model, instance);
-		this.#content = this.#cell.content;
+	constructor(storage: Storage, key: string, model: M, instance: InstanceType<M>);
+	/**
+	 * @param storage The underlying storage backend.
+	 * @param key Unique storage identifier.
+	 * @param model Constructor for state transformation.
+	 * @param instance Initial state template.
+	 * @param options Opening options.
+	 * @throws {SyntaxError} If the stored data is corrupted or incompatible with the model, unless `recover` is set.
+	 */
+	constructor(storage: Storage, key: string, model: M, instance: InstanceType<M>, options: Partial<BufferedCellOptions>);
+	constructor(storage: Storage, key: string, model: M, instance: InstanceType<M>, options: Partial<BufferedCellOptions> = {}) {
+		const cell = new PortableCell(storage, key, model, instance);
+		this.#cell = cell;
+		this.#content = BufferedCell.#open(cell, options.recover ?? false);
 		this.#guardUnload();
+	}
+
+	static #open<M extends PortableConstructor<InstanceType<M>>>(cell: PortableCell<M>, recover: boolean): InstanceType<M> {
+		try {
+			return cell.content;
+		} catch (reason) {
+			if (!recover || !(reason instanceof SyntaxError)) throw reason;
+			cell.reset();
+			return cell.content;
+		}
 	}
 
 	#guardUnload(): void {
@@ -293,6 +322,14 @@ declare global {
 		 * @param instance Initial state template.
 		 */
 		openBufferedCell<M extends PortableConstructor<InstanceType<M>>>(key: string, model: M, instance: InstanceType<M>): BufferedCell<M>;
+		/**
+		 * Opens a buffered, model-bound entry backed by this storage with auto-save management.
+		 * @param key Unique storage identifier.
+		 * @param model Constructor for state transformation.
+		 * @param instance Initial state template.
+		 * @param options Opening options; `recover` replaces unreadable stored data with the initial state.
+		 */
+		openBufferedCell<M extends PortableConstructor<InstanceType<M>>>(key: string, model: M, instance: InstanceType<M>, options: Partial<BufferedCellOptions>): BufferedCell<M>;
 	}
 }
 
@@ -304,7 +341,7 @@ Storage.prototype.openPortableCell = function <M extends PortableConstructor<Ins
 	return new PortableCell(this, key, model, instance);
 };
 
-Storage.prototype.openBufferedCell = function <M extends PortableConstructor<InstanceType<M>>>(key: string, model: M, instance: InstanceType<M>): BufferedCell<M> {
-	return new BufferedCell(this, key, model, instance);
+Storage.prototype.openBufferedCell = function <M extends PortableConstructor<InstanceType<M>>>(key: string, model: M, instance: InstanceType<M>, options: Partial<BufferedCellOptions> = {}): BufferedCell<M> {
+	return new BufferedCell(this, key, model, instance, options);
 };
 //#endregion

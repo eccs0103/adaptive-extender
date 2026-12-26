@@ -171,6 +171,27 @@ describe("Color", () => {
 			expect(() => Color.mix(c1, c2, NaN)).toThrow();
 		});
 
+		it("contrast works", () => {
+			expect(Color.contrast(Color.newBlack, Color.newWhite)).toBeCloseTo(21);
+			expect(Color.contrast(Color.newRed, Color.newRed)).toBe(1);
+			expect(Color.contrast(Color.newRed, Color.newWhite)).toBeCloseTo(3.9985, 4);
+			expect(Color.contrast(Color.newLime, Color.newWhite)).toBeCloseTo(1.3722, 4);
+			expect(Color.contrast(Color.newBlue, Color.newWhite)).toBeCloseTo(8.5925, 4);
+			expect(Color.contrast(Color.parse("#777777"), Color.newWhite)).toBeCloseTo(4.4781, 4);
+		});
+
+		it("contrast does not depend on the order", () => {
+			const c1 = Color.fromRGB(0, 0, 128);
+			const c2 = Color.fromRGB(255, 255, 0);
+			expect(Color.contrast(c1, c2)).toBe(Color.contrast(c2, c1));
+		});
+
+		it("contrast ignores alpha", () => {
+			const c1 = Color.fromRGB(0, 0, 0, 0.5);
+			const c2 = Color.fromRGB(255, 255, 255);
+			expect(Color.contrast(c1, c2)).toBeCloseTo(21);
+		});
+
 		it("grayscale works", () => {
 			const color = Color.fromRGB(100, 200, 50);
 			color.grayscale();

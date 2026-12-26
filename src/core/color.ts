@@ -339,6 +339,14 @@ export class Color {
 		hsl[1] = (median && (difference / median)) * 100;
 		hsl[2] = (maximum + minimum) / 2 * 100;
 	}
+	static #toLinear(byte: number): number {
+		const channel = byte / 255;
+		if (channel <= 0.04045) return channel / 12.92;
+		return ((channel + 0.055) / 1.055) ** 2.4;
+	}
+	static #toLuminance(red: number, green: number, blue: number): number {
+		return (Color.#toLinear(red) * 0.2126) + (Color.#toLinear(green) * 0.7152) + (Color.#toLinear(blue) * 0.0722);
+	}
 	static #toHEXString(byte: number): string {
 		return byte.toString(16).padStart(2, "0");
 	}
@@ -466,6 +474,17 @@ export class Color {
 		const blue = first.blue + (second.blue - first.blue) * ratio;
 		const alpha = first.alpha + (second.alpha - first.alpha) * ratio;
 		return Color.fromRGB(red, green, blue, alpha);
+	}
+	/**
+	 * Calculates the WCAG contrast ratio of two colors, ignoring the alpha channel.
+	 * @param first The first color.
+	 * @param second The second color.
+	 * @returns The contrast ratio [1 - 21].
+	 */
+	static contrast(first: Readonly<Color>, second: Readonly<Color>): number {
+		const luminance = Color.#toLuminance(first.red, first.green, first.blue);
+		const luminance2 = Color.#toLuminance(second.red, second.green, second.blue);
+		return (max(luminance, luminance2) + 0.05) / (min(luminance, luminance2) + 0.05);
 	}
 	/**
 	 * Converts the current color to grayscale with full scale.

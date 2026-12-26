@@ -91,6 +91,10 @@ describe("URI", () => {
 			expect(new URI("  \u0000https://a.dev/x\ty\n \u001F").href).toBe("https://a.dev/xy");
 		});
 
+		it("should stay fast on a long run of spaces inside", () => {
+			expect(new URI(`https://a.dev/${" ".repeat(200000)}x`).pathname).toBe(`/${"%20".repeat(200000)}x`);
+		});
+
 		it("should accept what the platform serializes", () => {
 			expect(new URI("https://a.dev/a|b").pathname).toBe("/a%7Cb");
 			expect(new URI("https://a.dev/search?q={x}").search).toBe("?q=%7Bx%7D");

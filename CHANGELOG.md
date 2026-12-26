@@ -1,3 +1,6 @@
+## 1.3.3 (26.12.2026)
+- Fixed slow `URI` parsing of an address with a long run of spaces or control characters inside: 40000 of them took over a second, now a few milliseconds. The results are the same.
+
 ## 1.3.2 (26.12.2026)
 - Added `response.ensure()` to the web, worker and node packages. It returns the response itself when its status is successful (200 to 299), so `await response.ensure().json()` replaces a separate `ok` check, and otherwise throws an `Error` such as `503 from https://example.com/api/profile`. The message leaves out the query of the address, because it may hold a key.
 - Added `file.download()` to the web package. It offers a `File` made in the page as a download under its own name and releases the memory it used.

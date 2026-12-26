@@ -34,7 +34,7 @@ class URISyntax {
 	static #character: RegExp = new RegExp(`^[${URISyntax.#unreserved}${URISyntax.#ucschar}]$`, "u");
 	static #encoded: RegExp = /(?:%[0-9A-Fa-f]{2})+/g;
 	static #reserved: RegExp = /[!'()~]/g;
-	static #edges: RegExp = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g;
+	static #edges: RegExp = /^[\u0000-\u0020]+|(?<![\u0000-\u0020])[\u0000-\u0020]+$/g;
 	static #breaks: RegExp = /[\t\n\r]/g;
 
 	static #compose(extra: string, additional: string): RegExp {
@@ -217,7 +217,7 @@ class URISyntax {
 //#region URI reference
 class URIReference {
 	static #pattern: RegExp = /^(?:([^:/?#]+):)?(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/su;
-	static #authority: RegExp = /^(?:(.*)@)?(\[[^\]]*\]|[^:]*)(?::(.*))?$/su;
+	static #authority: RegExp = /^(?:(.*)@)?(\[[^\]@]*\]|[^:@]*)(?::([^@]*))?$/su;
 	static #ports: ReadonlyMap<string, number> = new Map([["http", 80], ["https", 443], ["ws", 80], ["wss", 443], ["ftp", 21]]);
 
 	scheme: string | null = null;

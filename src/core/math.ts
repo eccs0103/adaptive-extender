@@ -25,7 +25,7 @@ declare global {
 		 * @param max1 The maximum value of the source range.
 		 * @param min2 The minimum value of the target range.
 		 * @param max2 The maximum value of the target range.
-		 * @throws {Error} When the source or target ranges have equal bounds.
+		 * @throws {Error} When the source range has equal bounds.
 		 */
 		lerp(min1: number, max1: number, min2: number, max2: number): number;
 		/**
@@ -63,7 +63,6 @@ function normalize(value: number, min: number, max: number): number {
 
 function lerp(value: number, min1: number, max1: number, min2: number, max2: number): number {
 	if (min1 === max1) throw new Error("Minimum and maximum of the original range cant be equal");
-	if (min2 === max2) throw new Error("Minimum and maximum of the target range cant be equal");
 	return min2 + (max2 - min2) * ((value - min1) / (max1 - min1));
 }
 

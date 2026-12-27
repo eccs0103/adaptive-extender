@@ -39,8 +39,8 @@ describe("Number extensions", () => {
 		it("should throw if min1 == max1", () => {
 			expect(() => (5).lerp(1, 1)).toThrow();
 		});
-		it("should throw if min2 == max2", () => {
-			expect(() => (5).lerp(0, 10, 1, 1)).toThrow();
+		it("should return the bound if min2 == max2", () => {
+			expect((5).lerp(0, 10, 1, 1)).toBe(1);
 		});
 		it("should lerp negative ranges", () => {
 			expect((-5).lerp(-10, 0, 0, 100)).toBe(50);

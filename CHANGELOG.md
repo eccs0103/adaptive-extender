@@ -1,3 +1,7 @@
+## 1.3.4 (27.12.2026)
+- Added `document.createElementSVG(name)` to the web package. It creates an SVG element of the right type, so `document.createElementSVG("circle")` replaces `document.createElementNS("http://www.w3.org/2000/svg", "circle")`, and TypeScript rejects a mistyped name.
+- `value.lerp(min1, max1, min2, max2)` now accepts a target range with equal bounds and returns that bound: `(0.5).lerp(0, 1, 4, 4)` is `4`. Before, it threw an `Error`. A source range with equal bounds still throws.
+
 ## 1.3.3 (26.12.2026)
 - Fixed slow `URI` parsing of an address with a long run of spaces or control characters inside: 40000 of them took over a second, now a few milliseconds. The results are the same.
 

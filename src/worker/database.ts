@@ -566,7 +566,7 @@ class ModelStore<M extends PortableConstructor<InstanceType<M>>, K extends keyof
 //#endregion
 //#region IndexedDB
 declare global {
-	interface IDBFactory {
+	export interface IDBFactory {
 		/**
 		 * Opens an object store of raw values under keys of type `K` (default `string`), creating the database and the store on first use.
 		 * @param database The name of the database.

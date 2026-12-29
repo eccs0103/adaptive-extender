@@ -300,7 +300,7 @@ export class BufferedCell<M extends PortableConstructor<InstanceType<M>>> {
 //#endregion
 //#region Storage
 declare global {
-	interface Storage {
+	export interface Storage {
 		/**
 		 * Opens a raw keyed entry backed by this storage.
 		 * @param key Unique storage identifier.
